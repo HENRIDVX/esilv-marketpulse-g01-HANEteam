@@ -91,6 +91,33 @@ provider -> canonical rows -> analytics.py -> build_market_snapshot() -> termina
 
 Bloomberg mapping: [docs/BLOOMBERG_FIELD_MAPPING.md](docs/BLOOMBERG_FIELD_MAPPING.md).
 
+## Continuous integration
+
+Two GitHub Actions workflows protect the repository:
+
+- `.github/workflows/ci.yml` runs on every pull request: `lint` (ruff), then `test` (pytest).
+- `.github/workflows/release.yml` runs on every merge into `main`: it calls `ci.yml`, then
+  `scripts/next_version.sh` computes the next SemVer version from the Conventional Commits
+  and pushes an annotated tag.
+
+| Commit message | Version change |
+|---|---|
+| `fix:` | PATCH (v0.1.0 -> v0.1.1) |
+| `feat:` | MINOR (v0.1.1 -> v0.2.0) |
+| `feat!:` or `BREAKING CHANGE` | MAJOR (v0.2.0 -> v1.0.0) |
+| `docs:`, `test:`, `ci:`, `chore:` | no tag |
+
+`main` is protected: merging requires a pull request with green `lint` and `test` checks.
+
+Run the checks locally:
+
+```bash
+python -m pip install -r requirements.txt
+ruff check .
+ruff format --check .
+pytest -q
+```
+
 ## Evidence
 
 Checkpoint evidence is stored under:
